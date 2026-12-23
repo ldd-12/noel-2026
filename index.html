@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+  <meta name="theme-color" content="#0b1428">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+
+  <title>Hòm thư đêm Noel</title>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script defer src="./main.js"></script>
+</head>
+
+<body>
+  <!-- Nhạc nằm cùng thư mục với index.html. -->
+  <audio id="bgMusic" src="./nhac.mp3" autoplay loop preload="auto"></audio>
+
+  <main id="world" aria-label="Ngôi làng Giáng sinh của Diên"></main>
+
+  <button id="mail" type="button" aria-label="Mở hòm thư của Diên" hidden>
+    <span class="seal" aria-hidden="true">✉</span>
+  </button>
+
+  <p id="hint">Đang thắp đèn trong làng…</p>
+
+  <dialog id="lock" aria-labelledby="lockTitle">
+    <button class="close" type="button" aria-label="Đóng hòm thư">×</button>
+
+    <div class="letter-head" aria-hidden="true">✉</div>
+    <h1 id="lockTitle">Nhập mật mã</h1>
+
+    <output id="display" aria-label="Mật mã đang nhập"></output>
+    <button id="mode" type="button"></button>
+    <div id="keys" aria-label="Bàn phím mật mã"></div>
+    <button id="enter" type="button">Mở thư</button>
+
+    <p id="feedback" role="status"></p>
+  </dialog>
+
+  <dialog id="photo" aria-labelledby="caption">
+    <button class="close" type="button" aria-label="Đóng ảnh">×</button>
+    <img id="picture" alt="">
+    <p id="photoError" hidden></p>
+    <p id="caption"></p>
+  </dialog>
+
+  <script>
+    (() => {
+      const music = document.getElementById("bgMusic");
+      music.volume = 0.35; // Đổi thành 0.5 nếu muốn nhạc to hơn.
+
+      const gestures = ["pointerup", "click", "keydown"];
+
+      function stopListening() {
+        for (const event of gestures) {
+          window.removeEventListener(event, playMusic, true);
+        }
+      }
+
+      function playMusic() {
+        music.play().catch(error => {
+          // Trình duyệt chặn tự phát thì thử lại khi Diên tương tác với cảnh.
+          if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+            console.warn("Không phát được nhac.mp3:", error.message);
+          }
+        });
+      }
+
+      music.addEventListener("playing", stopListening, { once: true });
+
+      for (const event of gestures) {
+        window.addEventListener(event, playMusic, true);
+      }
+
+      // Thử phát ngay, trước khi main.js dựng xong ngôi làng.
+      playMusic();
+    })();
+  </script>
+</body>
+</html>
